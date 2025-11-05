@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://www.flowable.org/processdef"
+             exporter="Flowable Open Source Modeler" exporterVersion="6.8.0">
+
+    <error id="testError" errorCode="testErrorCode" />
+
+    <process id="mySimpleProcess">
+
+        <!--start-->
+        <startEvent id="theStart" />
+        <sequenceFlow id="flow1" sourceRef="theStart" targetRef="callActivity" />
+
+        <!--the call activity-->
+        <callActivity id="callActivity" calledElement="myCallActivity" name="get text" flowable:fallbackToDefaultTenant="true">
+            <extensionElements>
+                <flowable:in sourceExpression="${customBean.testBpmnError(execution, true)}" target="testString"/>
+            </extensionElements>
+        </callActivity>
+        <sequenceFlow id="flow2" sourceRef="callActivity" targetRef="theEnd" />
+
+        <!--boundary event attached to call activity to hopefully catch errors-->
+        <boundaryEvent id="catchError" attachedToRef="callActivity">
+            <errorEventDefinition />
+        </boundaryEvent>
+        <sequenceFlow id="flow3" sourceRef="catchError" targetRef="theEndFromBoundaryEvent" />
+
+        <endEvent id="theEnd" />
+
+        <!--I would expect when a BpmnError is thrown inside the callActivity's expression, the "catchError" boundary
+        event above will catch it and I should see my process finish and end at "theEndFromBoundaryEvent"-->
+
+        <endEvent id="theEndFromBoundaryEvent" />
+
+    </process>
+
+</definitions>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://www.flowable.org/processdef"
+             exporter="Flowable Open Source Modeler" exporterVersion="6.8.0">
+
+    <!--my call activity sub process-->
+    <process id="myCallActivity">
+
+        <startEvent id="theStart" />
+        <sequenceFlow id="flow1" sourceRef="theStart" targetRef="getAVar" />
+
+        <!--"testString" should be passed in from the parent when there is not an error-->
+        <scriptTask id="getAVar" name="getVars" scriptFormat="Groovy">
+            <script>
+                <![CDATA[execution.setVariable("myVar", testString);]]>
+            </script>
+        </scriptTask>
+
+        <sequenceFlow id="flow2" sourceRef="getAVar" targetRef="theEnd" />
+
+        <endEvent id="theEnd"/>
+
+    </process>
+
+</definitions>
